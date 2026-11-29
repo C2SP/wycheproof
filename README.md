@@ -109,28 +109,29 @@ more likely it is to be able to climb it.
 ### What downstream projects use Wycheproof testvectors?
 
 Wycheproof test vectors are used in some form by a number of important
-cryptography projects and libraries. In no particular order these include:
+cryptography projects and libraries. In alphabetical order, these include:
 
-* [OpenSSL](https://openssl.org/)
-* [BoringSSL](https://boringssl.googlesource.com/boringssl/)
 * [aws-lc](https://github.com/aws/aws-lc)
+* [bc-rust](https://github.com/bcgit/bc-rust)
+* [BoringSSL](https://boringssl.googlesource.com/boringssl/)
+* [Botan](https://botan.randombit.net/)
+* [FreeHSM](https://github.com/afchine1337/freehsm)
+* [Go cryptography](https://golang.org)
+* [Graviola](https://github.com/ctz/graviola)
+* [leancrypto](https://github.com/smuellerDD/leancrypto)
+* [liboqs](https://github.com/open-quantum-safe/liboqs)
 * [LibreSSL](https://github.com/libressl/portable)
 * [NSS](https://firefox-source-docs.mozilla.org/security/nss/index.html)
-* [pyca/cryptography](https://cryptography.io/en/latest/)
-* [Botan](https://botan.randombit.net/)
-* [Go cryptography](https://golang.org)
-* [swift-crypto](https://github.com/apple/swift-crypto)
-* [RustCrypto](https://github.com/RustCrypto/)
-* [Graviola](https://github.com/ctz/graviola)
-* [Tink](https://developers.google.com/tink)
-* [PyCryptdome](https://www.pycryptodome.org/)
-* [OpenTitan](https://github.com/lowRISC/opentitan)
-* [Zig](https://github.com/ziglang/zig)
-* [liboqs](https://github.com/open-quantum-safe/liboqs)
-* [bc-rust](https://github.com/bcgit/bc-rust)
-* [leancrypto](https://github.com/smuellerDD/leancrypto)
 * [Odin](https://github.com/odin-lang/odin)
-* [FreeHSM](https://github.com/afchine1337/freehsm)
+* [OpenSSL](https://openssl.org/)
+* [OpenTitan](https://github.com/lowRISC/opentitan)
+* [pyca/cryptography](https://cryptography.io/en/latest/)
+* [PyCryptdome](https://www.pycryptodome.org/)
+* [RustCrypto](https://github.com/RustCrypto/)
+* [swift-crypto](https://github.com/apple/swift-crypto)
+* [Tink](https://developers.google.com/tink)
+* [wolfSSL](https://github.com/wolfSSL/wolfssl)
+* [Zig](https://github.com/ziglang/zig)
 
 If your project uses test vectors from Wycheproof, feel free to open a PR
 to add it to the list above!
