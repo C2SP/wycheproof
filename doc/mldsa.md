@@ -74,6 +74,12 @@ verification API that takes M', check the context length before constructing
 M'. Some `InvalidContext` vectors have valid companions that use the same
 signature with part of the context moved into the message.
 
+Verification must enforce the strict bound `||z||inf < gamma1 - beta` over the
+entire response vector, as required by FIPS 204 Algorithm 8, line 13. Some
+`InfinityNormViolation` cases have matching challenge hashes but a coefficient
+exactly at the positive or negative bound. They must be rejected. Valid
+`BoundaryCondition` cases one unit inside the bound must be accepted.
+
 ## Additional test vectors
 
 CCTV provides [two sets of "accumulated" test vectors](https://github.com/C2SP/CCTV/tree/main/ML-DSA/accumulated).
