@@ -58,6 +58,7 @@
             "ML-KEM-512",
             "ML-KEM-768",
             "ML-KEM-1024",
+            "ML-KEM-768 + X25519",
             "DHKEM(X25519, HKDF-SHA256)"
           ],
           "description": "The HPKE KEM"
@@ -106,7 +107,7 @@
               "skRm": {
                 "type": "string",
                 "format": "HexBytes",
-                "description": "The serialized recipient private key (SerializePrivateKey of skR). For ML-KEM KEMs this is the 64-byte d || z seed; for DHKEM(X25519) it is the 32-byte unclamped scalar (see skEm)."
+                "description": "The serialized recipient private key (SerializePrivateKey of skR). For ML-KEM KEMs this is the 64-byte d || z seed; for MLKEM768+X25519 it is the 32-byte decapsulation key seed; for DHKEM(X25519) it is the 32-byte unclamped scalar (see skEm)."
               },
               "pkRm": {
                 "type": "string",
@@ -116,12 +117,12 @@
               "ikmE": {
                 "type": "string",
                 "format": "HexBytes",
-                "description": "Optional. The 32-byte randomness input to deterministic encapsulation (ikmE in the RFC 9180 Appendix A test vectors; the input to EncapDerand in draft-ietf-hpke-hpke-05 Appendix C.1). For DHKEM(X25519) it is the DeriveKeyPair input for the sender's ephemeral key pair, (skE, pkE) = DeriveKeyPair(ikmE); for ML-KEM (draft-ietf-hpke-pq-05) it is the randomness m passed to FIPS 203 ML-KEM.Encaps_internal. When present, deterministic encapsulation reproduces enc and ct exactly, so an implementation with such a hook can also check the sender direction. Present for honestly sealed valid and acceptable cases. Omitted for invalid cases (enc or ct is mutated or forged), for the valid ML-KEM ImplicitRejection, Strcmp, and MalleableCiphertext cases (ct is sealed under the implicit-rejection secret K-bar = J(z || enc), which no encapsulation produces), and for acceptable cases whose enc an honest sender does not produce."
+                "description": "Optional. The randomness input to deterministic encapsulation (32 bytes, except 64 bytes for MLKEM768+X25519) (ikmE in the RFC 9180 Appendix A test vectors; the input to EncapDerand in draft-ietf-hpke-hpke-05 Appendix C.1). For DHKEM(X25519) it is the DeriveKeyPair input for the sender's ephemeral key pair, (skE, pkE) = DeriveKeyPair(ikmE); for ML-KEM (draft-ietf-hpke-pq-05) it is the randomness m passed to FIPS 203 ML-KEM.Encaps_internal; for MLKEM768+X25519 it is the 64-byte randomness of MLKEM768+X25519 Encaps (eseed). When present, deterministic encapsulation reproduces enc and ct exactly, so an implementation with such a hook can also check the sender direction. Present for honestly sealed valid and acceptable cases. Omitted for invalid cases (enc or ct is mutated or forged), for the valid ML-KEM ImplicitRejection, Strcmp, and MalleableCiphertext cases (ct is sealed under the implicit-rejection secret K-bar = J(z || enc), which no encapsulation produces), and for acceptable cases whose enc an honest sender does not produce."
               },
               "skEm": {
                 "type": "string",
                 "format": "HexBytes",
-                "description": "Optional, DHKEM only. The sender's ephemeral private key skEm = SerializePrivateKey(skE), where (skE, pkE) = DeriveKeyPair(ikmE) and SerializePrivateKey is the identity for X25519 (draft-ietf-hpke-hpke-05 Section 7.1.2). Provided for deterministic-encapsulation test hooks that take the raw ephemeral private key rather than ikmE. Present exactly when ikmE is present for a DHKEM; absent for ML-KEM, which has no ephemeral key pair. For X25519 this is the unclamped 32-byte string that DeriveKeyPair returns, matching the RFC 9180 Appendix A test vectors. The text of RFC 9180 Section 7.1.2 requires SerializePrivateKey to clamp, so an implementation that follows it (e.g. Go crypto/hpke PrivateKey.Bytes) re-serializes the key to different bytes; compare public keys or results, not re-serialized private keys. X25519 treats clamped and unclamped scalars identically (RFC 7748 Section 5); an API that requires a clamped scalar needs the key clamped before import. See doc/hpke.md."
+                "description": "Optional, DHKEM only. The sender's ephemeral private key skEm = SerializePrivateKey(skE), where (skE, pkE) = DeriveKeyPair(ikmE) and SerializePrivateKey is the identity for X25519 (draft-ietf-hpke-hpke-05 Section 7.1.2). Provided for deterministic-encapsulation test hooks that take the raw ephemeral private key rather than ikmE. Present exactly when ikmE is present for a DHKEM; absent for ML-KEM and MLKEM768+X25519, which have no DHKEM ephemeral key pair. For X25519 this is the unclamped 32-byte string that DeriveKeyPair returns, matching the RFC 9180 Appendix A test vectors. The text of RFC 9180 Section 7.1.2 requires SerializePrivateKey to clamp, so an implementation that follows it (e.g. Go crypto/hpke PrivateKey.Bytes) re-serializes the key to different bytes; compare public keys or results, not re-serialized private keys. X25519 treats clamped and unclamped scalars identically (RFC 7748 Section 5); an API that requires a clamped scalar needs the key clamped before import. See doc/hpke.md."
               },
               "info": {
                 "type": "string",
