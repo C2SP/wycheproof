@@ -71,7 +71,8 @@ recreates PR #255's new ML-DSA vector file from its envelope.
 
 2. **Edit `envelope.json`**: fill in `algorithm` and `header`, the
    `groupTemplate` (the new group's object, minus its `tests` array), the
-   `tests`, and any `notes`.
+   `tests`, and any `notes`. Every flag used by a test must be described in
+   `notes`.
 
 3. **Apply with `--create`**:
 

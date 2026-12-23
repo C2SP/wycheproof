@@ -55,7 +55,8 @@ var ErrNoSchema = errors.New("no schema specified")
 
 // Lint walks the configured vector directories and validates every *.json
 // vector against its declared schema and against structural invariants
-// (single test-group type per file, unique tcIds, accurate numberOfTests).
+// (single test-group type per file, unique tcIds, accurate numberOfTests,
+// every flag described in notes).
 //
 // Returns the per-category counts. Lint itself only returns an error for
 // unrecoverable I/O problems; per-vector validation failures are recorded in
@@ -102,6 +103,9 @@ func LintBytes(data []byte, schemasFS fs.FS) error {
 // across many files; LintBytes is a one-shot wrapper.
 func lintBytesWith(compiler *jsonschema.Compiler, data []byte) error {
 	if err := lintTestGroups(data); err != nil {
+		return err
+	}
+	if err := lintFlags(data); err != nil {
 		return err
 	}
 
@@ -203,6 +207,34 @@ func lintTestGroups(data []byte) error {
 	}
 	if len(ids) != v.NumberOfTests {
 		return fmt.Errorf("declared %d tests, found %d", v.NumberOfTests, len(ids))
+	}
+	return nil
+}
+
+// lintFlags checks that every flag used by a test has a matching entry in the
+// file's top-level notes. Notes that no test uses are allowed.
+func lintFlags(data []byte) error {
+	var v struct {
+		Notes      map[string]json.RawMessage `json:"notes"`
+		TestGroups []struct {
+			Tests []struct {
+				TcId  int      `json:"tcId"`
+				Flags []string `json:"flags"`
+			} `json:"tests"`
+		} `json:"testGroups"`
+	}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return fmt.Errorf("decoding flags: %w", err)
+	}
+
+	for _, tg := range v.TestGroups {
+		for _, t := range tg.Tests {
+			for _, flag := range t.Flags {
+				if _, ok := v.Notes[flag]; !ok {
+					return fmt.Errorf("tcId %d uses flag %q, which is not described in notes", t.TcId, flag)
+				}
+			}
+		}
 	}
 	return nil
 }
