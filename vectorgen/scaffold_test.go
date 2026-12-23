@@ -72,6 +72,11 @@ func TestScaffoldAddRoundTrip(t *testing.T) {
 		t.Fatalf("parsing filled scaffold: %v\nfilled:\n%s", err, filled)
 	}
 
+	// Every flag needs a note, and the scaffold leaves notes empty.
+	if err := json.Unmarshal([]byte(`{"ScaffoldDemo": {"bugType": "BASIC", "description": "Scaffold demo."}}`), &env.Notes); err != nil {
+		t.Fatal(err)
+	}
+
 	tmp := t.TempDir()
 	target := filepath.Join(tmp, "example_test.json")
 	if err := vectorgen.Add(target, env, vectorgen.Options{}); err != nil {

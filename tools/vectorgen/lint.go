@@ -23,7 +23,7 @@ func runLint(args []string) int {
 
 Validate Wycheproof JSON vector files against their declared schemas and
 against structural invariants (single test-group type per file, unique tcIds,
-accurate numberOfTests).
+accurate numberOfTests, every flag described in notes).
 
 Flags:
 `)
