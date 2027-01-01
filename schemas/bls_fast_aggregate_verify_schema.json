@@ -1,0 +1,106 @@
+{
+  "type": "object",
+  "definitions": {
+    "BlsFastAggregateVerifyTestGroup": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "BlsFastAggregateVerify"
+          ]
+        },
+        "source": {
+          "$ref": "common.json#/definitions/Source"
+        },
+        "ciphersuite": {
+          "type": "string",
+          "description": "The BLS ciphersuite identifier"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BlsFastAggregateVerifyTestVector"
+          }
+        }
+      },
+      "required": ["type", "source", "ciphersuite", "tests"],
+      "additionalProperties": false
+    },
+    "BlsFastAggregateVerifyTestVector": {
+      "type": "object",
+      "properties": {
+        "tcId": {
+          "type": "integer",
+          "description": "Identifier of the test case"
+        },
+        "comment": {
+          "type": "string",
+          "description": "A brief description of the test case"
+        },
+        "pubkeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "HexBytes"
+          },
+          "description": "The compressed public keys of the signers"
+        },
+        "msg": {
+          "type": "string",
+          "format": "HexBytes",
+          "description": "The message that every signer signed"
+        },
+        "sig": {
+          "type": "string",
+          "format": "HexBytes",
+          "description": "The aggregated BLS signature in compressed form"
+        },
+        "result": {
+          "$ref": "common.json#/definitions/Result"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of flags"
+        }
+      },
+      "additionalProperties": false,
+      "required": ["tcId", "comment", "pubkeys", "msg", "sig", "result", "flags"]
+    }
+  },
+  "properties": {
+    "algorithm": {
+      "type": "string",
+      "description": "The primitive tested in the test file"
+    },
+    "header": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Additional documentation"
+    },
+    "notes": {
+      "$ref": "common.json#/definitions/Notes"
+    },
+    "numberOfTests": {
+      "type": "integer",
+      "description": "The number of test vectors in this test"
+    },
+    "schema": {
+      "enum": [
+        "bls_fast_aggregate_verify_schema.json"
+      ]
+    },
+    "testGroups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/BlsFastAggregateVerifyTestGroup"
+      }
+    }
+  },
+  "required": ["algorithm", "header", "notes", "numberOfTests", "schema", "testGroups"],
+  "additionalProperties": false
+}

@@ -1,0 +1,630 @@
+{
+  "algorithm": "BLS",
+  "header": [
+    "Test vectors for BLS FastAggregateVerify using the",
+    "min-pk variant (public keys in G1, signatures in G2)",
+    "with the Proof of Possession scheme (POP DST).",
+    "FastAggregateVerify checks one aggregate signature from",
+    "several public keys on a common message.",
+    "See draft-irtf-cfrg-bls-signature-06, Section 3.3.4."
+  ],
+  "notes": {
+    "CancellingKeys": {
+      "bugType": "AUTH_BYPASS",
+      "description": "Some of the public keys are valid on their own but add up to the identity, or to a subset of the other keys.",
+      "effect": "CoreVerify runs KeyValidate on the aggregated key, so an aggregate key equal to the identity must be rejected. An implementation that only validates each key accepts the identity signature for any message.",
+      "links": [
+        "https://github.com/ethereum/consensus-specs/pull/5905"
+      ]
+    },
+    "DuplicateKey": {
+      "bugType": "EDGE_CASE",
+      "description": "The same public key appears more than once in the list.",
+      "effect": "With proofs of possession, repeated keys are allowed and must be counted each time."
+    },
+    "EmptyAggregate": {
+      "bugType": "EDGE_CASE",
+      "description": "The list of public keys is empty.",
+      "effect": "FastAggregateVerify with n=0 returns INVALID."
+    },
+    "IdentityPoint": {
+      "bugType": "EDGE_CASE",
+      "description": "The identity point appears as a public key, the aggregate key or the signature.",
+      "effect": "The identity is never a valid public key or signature."
+    },
+    "InvalidEncoding": {
+      "bugType": "AUTH_BYPASS",
+      "description": "A public key has an invalid length."
+    },
+    "InvalidFlags": {
+      "bugType": "AUTH_BYPASS",
+      "description": "A public key or the signature has valid coordinates but incorrect flag bits."
+    },
+    "NotInSubgroup": {
+      "bugType": "AUTH_BYPASS",
+      "description": "A public key or the signature is on the curve but not in the prime-order subgroup.",
+      "effect": "Accepting wrong-subgroup points enables rogue-key attacks."
+    },
+    "NotOnCurve": {
+      "bugType": "AUTH_BYPASS",
+      "description": "A public key is not a point on the curve."
+    },
+    "SignatureMalleability": {
+      "bugType": "SIGNATURE_MALLEABILITY",
+      "description": "A modified signature that is mathematically related to a valid one."
+    },
+    "TruncatedSignature": {
+      "bugType": "AUTH_BYPASS",
+      "description": "The aggregate signature has been truncated."
+    },
+    "ValidAggregate": {
+      "bugType": "BASIC",
+      "description": "A valid aggregate signature on a common message."
+    },
+    "WrongDST": {
+      "bugType": "AUTH_BYPASS",
+      "description": "The signatures were produced with a different domain separation tag."
+    },
+    "WrongKey": {
+      "bugType": "AUTH_BYPASS",
+      "description": "The public keys do not match the set of signers."
+    },
+    "WrongMessage": {
+      "bugType": "AUTH_BYPASS",
+      "description": "The signature is not over the given message."
+    }
+  },
+  "numberOfTests": 36,
+  "schema": "bls_fast_aggregate_verify_schema.json",
+  "testGroups": [
+    {
+      "type": "BlsFastAggregateVerify",
+      "source": {
+        "name": "github/ahmethank/bls",
+        "version": "0.1"
+      },
+      "ciphersuite": "BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_",
+      "tests": [
+        {
+          "tcId": 1,
+          "comment": "valid aggregate of 1 signature",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b071122a88b8bb46dbacc5418e7ef03db0de8e573c0405a56587a69a5d772877c674666b00068732171650a0d52db0a314110301bc736bc619e5f8d5a38530069e9880dbde86708e9eafbdc35c4e9168e435cb412edcb11f83507ba62e87c9e1",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate"
+          ]
+        },
+        {
+          "tcId": 2,
+          "comment": "valid aggregate of 2 signatures",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b78be1bd44e6ba5e133f19fe339a9bf796509dcba4c61ee156902d0b8d43fc3539835f74c2fab5e60f19e9cd69355d08107150739de5cd8bf04f57615b3cb7323fb96deb19253f534ad8362db1c7efe10d7cb75b302d01a0466619e688f8f35d",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate"
+          ]
+        },
+        {
+          "tcId": 3,
+          "comment": "valid aggregate of 3 signatures",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "9410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a14f",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate"
+          ]
+        },
+        {
+          "tcId": 4,
+          "comment": "valid aggregate of 5 signatures",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731",
+            "95c71b7e94f6f2dfc5bcb5efef518b54ea57336e224076cb2347563b487333eba52724258ccbeb90a1f542421f57b680",
+            "a3a585a834bfc21185cf41002d2cf0ea6f261f3d390af02ee052cc6ee54cef1b09051d47aa1e8fe862dd9b333c9c4fa8"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b3db01c7cd79fffbdd9e6c1d24685c88d941883b80aed4e93105665d6403dc27b560aa4c977e19f5c85e38b82781660012ea9cc603dca71de8b10d4c0d09b73a6149d7d9c44907ce7948dbc1784ee92d645b6bf6537a16fa2c53cfde76847fa0",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate"
+          ]
+        },
+        {
+          "tcId": 5,
+          "comment": "valid aggregate of 16 signatures",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731",
+            "95c71b7e94f6f2dfc5bcb5efef518b54ea57336e224076cb2347563b487333eba52724258ccbeb90a1f542421f57b680",
+            "a3a585a834bfc21185cf41002d2cf0ea6f261f3d390af02ee052cc6ee54cef1b09051d47aa1e8fe862dd9b333c9c4fa8",
+            "8bc7a16d31fbcd9d3c243b7e2d796e1c05d25056c668247d982101f03fb07e3f3bd5ca1c59c7a6f0ff41de6a0ef2fb3e",
+            "906de8b97525fb021a0b912980ec66929b9e4ef44b0a79528225a8a06fcad3e6310f87a7c0814c23760a33acbc7db422",
+            "8d0cf8fc55ccfd9758e52d9a485c149e830c132d05499e602e93d9689081d723828d75336c2559b319b45cd7d4f95244",
+            "b643648f54174ef095328c1016020ac9c1cd5f11cf505d26af2ba5d77a000634547d8a6f333a29dfc96c9f1f8e30e9a7",
+            "acf87af3b342c841e7b43769c6a71eeddac52276055d00ed6435d1290774cd8806b1ad3c610adfe49cd370b2f01a5629",
+            "80070b1cb5cf121556f56cee3fc6fbb09cbee6b17d38f28f2aafd88ebad9d7f91a0738bb7f6e89ab0d15047a7e97d503",
+            "b52af49a5d67593fb53a129ba901296ee5cc3ed0aa3ed42d676fde8233e4050d686be8027903b1db8901a0dfe90b5518",
+            "97791c4392b5582e476b0b27da403bd8fc7e93f3c8826e644ab9685b8961c831aade56d96d1c6314465afe82073e4902",
+            "85cf167dfddca667574727e97205b6dd64440ebd6951e72b3b49b9cafe77b48602c9fd45c42579da8d59f2a87bac42a8",
+            "af424eee953309ad606dca264bfd542aa7ebafe21144a96e50ff24c76acc5bbc38efc5a0640d0ed4395c659350e261d0",
+            "a290a5f5acbaba548cfe8d9480d12a6a854324e29b046b966e813e926300207255b6a132bc026d5ca31f40e3c01366cf"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "8f74e627d18c75d1f7a66a42aafe8db15b2cdf0f8207185e9e99ae825561c202ccffa8119e9fcc075730f8dbf091e52a16612709bcfc70a3de68073a36a99ad56c5855af7cad37d5e8ed0011e96954a47b8958c2965c3010d3ddb6eba90ef78b",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate"
+          ]
+        },
+        {
+          "tcId": 6,
+          "comment": "valid aggregate, public keys in a different order than the signatures",
+          "pubkeys": [
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731",
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905"
+          ],
+          "msg": "ca51fc91bd0a49c700656fbf0ebee08161eb65107e19522b7a24ff87f8e95c1c",
+          "sig": "981be8b8501f80458122fd39d3848e4c6dd529f19c09ff672907ac3c1e1baf9944349bd6706b40b89e6fa8f62b735a6217b965b3fcd990891ba693a073fb4f4d6e2a51d109b2c88aae0350c20a661430b349b446e329134390525de7b805354e",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate"
+          ]
+        },
+        {
+          "tcId": 7,
+          "comment": "valid aggregate on an empty message",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "",
+          "sig": "a8f9ec69fe0dd6fc5187290322958f7e30721823b68b545d791d2b71fe52742e14b3753529bbad3876da268223d7ac6a10c5104cd2dcd32500e43dda83c395f0d7827d24eb69d3aaeb1d241ce9f15617ed70ad465355c123f0cb135d20bf32d6",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate"
+          ]
+        },
+        {
+          "tcId": 8,
+          "comment": "valid aggregate in which the same key signs twice",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "95d7be846e34cfd34d2103aa53319010c5d36c77c6342c505b42500ce3b2ece7ad5d58fcbcdc6125f926990110adc8b9081be6346f78f7fd239e08b0cf2ab1ef12d4c4356cc0206d1c99ab06e634fb5865e57d1c22c18f6001491028e19f6d2b",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate",
+            "DuplicateKey"
+          ]
+        },
+        {
+          "tcId": 9,
+          "comment": "valid aggregate in which one key repeats among others",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67"
+          ],
+          "msg": "b269bf071bd4d5dabb54861e98a31bf05f89d05bb6d3c9f2828feff0b91cd2a6",
+          "sig": "96bbd14e7ae469fd23d3203dc0379031bb3c2e4b5c78a85db626536d9d2af256d7795be8351eef6a6621a79d11dc4d9504b43afe2a741159f8639c6bfe3216e9561ba86febf3c7aab586739af1c955b41e7734babb328a063a31fca7700bb908",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate",
+            "DuplicateKey"
+          ]
+        },
+        {
+          "tcId": 10,
+          "comment": "two of the keys are negatives of each other; the aggregate key is the remaining key",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "938504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b071122a88b8bb46dbacc5418e7ef03db0de8e573c0405a56587a69a5d772877c674666b00068732171650a0d52db0a314110301bc736bc619e5f8d5a38530069e9880dbde86708e9eafbdc35c4e9168e435cb412edcb11f83507ba62e87c9e1",
+          "result": "valid",
+          "flags": [
+            "ValidAggregate",
+            "CancellingKeys"
+          ]
+        },
+        {
+          "tcId": 11,
+          "comment": "a key and its negative: the aggregate key is the identity, with the identity signature",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b0a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "result": "invalid",
+          "flags": [
+            "CancellingKeys",
+            "IdentityPoint"
+          ]
+        },
+        {
+          "tcId": 12,
+          "comment": "a key and its negative with the identity signature, on a different message",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b0a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67"
+          ],
+          "msg": "ca51fc91bd0a49c700656fbf0ebee08161eb65107e19522b7a24ff87f8e95c1c",
+          "sig": "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "result": "invalid",
+          "flags": [
+            "CancellingKeys",
+            "IdentityPoint"
+          ]
+        },
+        {
+          "tcId": 13,
+          "comment": "three keys that sum to the identity, with the identity signature",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "94f815df79a87719ceb0d78ae754858b188e33b551ba3d53585c8d14d4ad98344335f832bc451e7a6b98d4a988d4c34f"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "result": "invalid",
+          "flags": [
+            "CancellingKeys",
+            "IdentityPoint"
+          ]
+        },
+        {
+          "tcId": 14,
+          "comment": "a key and its negative with a valid signature by the first key",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b0a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b071122a88b8bb46dbacc5418e7ef03db0de8e573c0405a56587a69a5d772877c674666b00068732171650a0d52db0a314110301bc736bc619e5f8d5a38530069e9880dbde86708e9eafbdc35c4e9168e435cb412edcb11f83507ba62e87c9e1",
+          "result": "invalid",
+          "flags": [
+            "CancellingKeys"
+          ]
+        },
+        {
+          "tcId": 15,
+          "comment": "a key listed twice and its negative listed twice, with the identity signature",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b0a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b0a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67"
+          ],
+          "msg": "b269bf071bd4d5dabb54861e98a31bf05f89d05bb6d3c9f2828feff0b91cd2a6",
+          "sig": "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "result": "invalid",
+          "flags": [
+            "CancellingKeys",
+            "IdentityPoint"
+          ]
+        },
+        {
+          "tcId": 16,
+          "comment": "empty list of public keys with the identity signature",
+          "pubkeys": [],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "result": "invalid",
+          "flags": [
+            "EmptyAggregate"
+          ]
+        },
+        {
+          "tcId": 17,
+          "comment": "empty list of public keys with a valid signature",
+          "pubkeys": [],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b071122a88b8bb46dbacc5418e7ef03db0de8e573c0405a56587a69a5d772877c674666b00068732171650a0d52db0a314110301bc736bc619e5f8d5a38530069e9880dbde86708e9eafbdc35c4e9168e435cb412edcb11f83507ba62e87c9e1",
+          "result": "invalid",
+          "flags": [
+            "EmptyAggregate"
+          ]
+        },
+        {
+          "tcId": 18,
+          "comment": "identity signature for keys that do not cancel",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "result": "invalid",
+          "flags": [
+            "IdentityPoint"
+          ]
+        },
+        {
+          "tcId": 19,
+          "comment": "identity public key next to a valid signer",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b071122a88b8bb46dbacc5418e7ef03db0de8e573c0405a56587a69a5d772877c674666b00068732171650a0d52db0a314110301bc736bc619e5f8d5a38530069e9880dbde86708e9eafbdc35c4e9168e435cb412edcb11f83507ba62e87c9e1",
+          "result": "invalid",
+          "flags": [
+            "IdentityPoint"
+          ]
+        },
+        {
+          "tcId": 20,
+          "comment": "identity public key as the only key, with the identity signature",
+          "pubkeys": [
+            "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "result": "invalid",
+          "flags": [
+            "IdentityPoint"
+          ]
+        },
+        {
+          "tcId": 21,
+          "comment": "public key on the curve but not in the subgroup",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b071122a88b8bb46dbacc5418e7ef03db0de8e573c0405a56587a69a5d772877c674666b00068732171650a0d52db0a314110301bc736bc619e5f8d5a38530069e9880dbde86708e9eafbdc35c4e9168e435cb412edcb11f83507ba62e87c9e1",
+          "result": "invalid",
+          "flags": [
+            "NotInSubgroup"
+          ]
+        },
+        {
+          "tcId": 22,
+          "comment": "public key not on the curve",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b071122a88b8bb46dbacc5418e7ef03db0de8e573c0405a56587a69a5d772877c674666b00068732171650a0d52db0a314110301bc736bc619e5f8d5a38530069e9880dbde86708e9eafbdc35c4e9168e435cb412edcb11f83507ba62e87c9e1",
+          "result": "invalid",
+          "flags": [
+            "NotOnCurve"
+          ]
+        },
+        {
+          "tcId": 23,
+          "comment": "public key with the compression flag cleared",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "338504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b78be1bd44e6ba5e133f19fe339a9bf796509dcba4c61ee156902d0b8d43fc3539835f74c2fab5e60f19e9cd69355d08107150739de5cd8bf04f57615b3cb7323fb96deb19253f534ad8362db1c7efe10d7cb75b302d01a0466619e688f8f35d",
+          "result": "invalid",
+          "flags": [
+            "InvalidFlags"
+          ]
+        },
+        {
+          "tcId": 24,
+          "comment": "public key with the infinity flag set on a non-identity point",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "f38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b78be1bd44e6ba5e133f19fe339a9bf796509dcba4c61ee156902d0b8d43fc3539835f74c2fab5e60f19e9cd69355d08107150739de5cd8bf04f57615b3cb7323fb96deb19253f534ad8362db1c7efe10d7cb75b302d01a0466619e688f8f35d",
+          "result": "invalid",
+          "flags": [
+            "InvalidFlags"
+          ]
+        },
+        {
+          "tcId": 25,
+          "comment": "truncated public key (47 bytes)",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e9"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b78be1bd44e6ba5e133f19fe339a9bf796509dcba4c61ee156902d0b8d43fc3539835f74c2fab5e60f19e9cd69355d08107150739de5cd8bf04f57615b3cb7323fb96deb19253f534ad8362db1c7efe10d7cb75b302d01a0466619e688f8f35d",
+          "result": "invalid",
+          "flags": [
+            "InvalidEncoding"
+          ]
+        },
+        {
+          "tcId": 26,
+          "comment": "wrong message",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "ca51fc91bd0a49c700656fbf0ebee08161eb65107e19522b7a24ff87f8e95c1c",
+          "sig": "9410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a14f",
+          "result": "invalid",
+          "flags": [
+            "WrongMessage"
+          ]
+        },
+        {
+          "tcId": 27,
+          "comment": "one signer signed a different message",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b9562d1cc4b5e4f022ec71ffe99480c3e1622d6eef17349e89bcc039c7617684b97762e08b4a76a5768f8e7de5529c0115257e0711ce2388648f39365d059505b5029b43f26504db9a0d399e58f960ed44cb340a749f005913169fcdc9f67c28",
+          "result": "invalid",
+          "flags": [
+            "WrongMessage"
+          ]
+        },
+        {
+          "tcId": 28,
+          "comment": "one public key does not belong to a signer",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "8bc7a16d31fbcd9d3c243b7e2d796e1c05d25056c668247d982101f03fb07e3f3bd5ca1c59c7a6f0ff41de6a0ef2fb3e",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "9410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a14f",
+          "result": "invalid",
+          "flags": [
+            "WrongKey"
+          ]
+        },
+        {
+          "tcId": 29,
+          "comment": "a signer's public key is missing",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "9410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a14f",
+          "result": "invalid",
+          "flags": [
+            "WrongKey"
+          ]
+        },
+        {
+          "tcId": 30,
+          "comment": "an extra public key that did not sign",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731",
+            "95c71b7e94f6f2dfc5bcb5efef518b54ea57336e224076cb2347563b487333eba52724258ccbeb90a1f542421f57b680"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "9410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a14f",
+          "result": "invalid",
+          "flags": [
+            "WrongKey"
+          ]
+        },
+        {
+          "tcId": 31,
+          "comment": "signatures made with the basic scheme DST",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "90f7b2050c53598cad892ccc482311ac9a1fedd704225b1c6aee7587a26149aa1f4702030c99700d3bc4ece157f9d3ed0e44bfd3c4a06d871ff0b27b9466d875f6320c245559d929e51ef566a76eb46efcad88d51dd6e4d1bc3b98a0e16cd817",
+          "result": "invalid",
+          "flags": [
+            "WrongDST"
+          ]
+        },
+        {
+          "tcId": 32,
+          "comment": "negated aggregate signature",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "b410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a14f",
+          "result": "invalid",
+          "flags": [
+            "SignatureMalleability"
+          ]
+        },
+        {
+          "tcId": 33,
+          "comment": "aggregate signature with the compression flag cleared",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "1410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a14f",
+          "result": "invalid",
+          "flags": [
+            "InvalidFlags"
+          ]
+        },
+        {
+          "tcId": 34,
+          "comment": "aggregate signature with the infinity flag set on a non-identity point",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "d410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a14f",
+          "result": "invalid",
+          "flags": [
+            "InvalidFlags"
+          ]
+        },
+        {
+          "tcId": 35,
+          "comment": "truncated aggregate signature (95 bytes)",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "9410806e5ceb4a52b70e0e339e87a5be42ac6d002a07b9c23088f1f01876f581d1eeb8832aeed3c355614589db967e9d08ef320a2c0cadefe6177f6a6e09427d93b27624817684833c14be936607a1543bf57b471499b6ed393aba0c5709a1",
+          "result": "invalid",
+          "flags": [
+            "TruncatedSignature"
+          ]
+        },
+        {
+          "tcId": 36,
+          "comment": "aggregate signature on the curve but not in the subgroup",
+          "pubkeys": [
+            "90a60c2ced3ab9a0001a77646b4e0f6bef619bdaf103d9b341c85be07d1fa37a796f9b45561181adac5b59554cf3fd67",
+            "b38504e49c92b2ec3d81461f6f4369aae9f4a22fefbadd3c4f7594ea0df99b787091233fac6e3edd6ab843c124c2e905",
+            "b7e42d4b8e2e03e4e796e0d512c275e69c346c520fae40ef3398ee27ccd5178bd418974285b0c7f3b595c9ab784f6731"
+          ],
+          "msg": "cdd7478c41c90259b30cf047470d6b98ea1f1c102127a29d0829c58859606548",
+          "sig": "a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+          "result": "invalid",
+          "flags": [
+            "NotInSubgroup"
+          ]
+        }
+      ]
+    }
+  ]
+}
